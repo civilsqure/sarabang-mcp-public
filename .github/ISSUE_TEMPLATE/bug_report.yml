@@ -1,0 +1,37 @@
+name: Bug Report
+description: 버그 또는 예기치 않은 동작을 제보합니다. (보안 취약점은 SECURITY.md를 참고해 주세요)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        보안 취약점은 공개 이슈 대신 `SECURITY.md`에 안내된 이메일로 비공개 제보해 주세요.
+  - type: textarea
+    id: description
+    attributes:
+      label: 문제 설명
+      description: 발생한 문제를 명확하게 설명해 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 재현 방법
+      description: 문제를 재현하기 위한 단계 또는 MCP 요청 예시를 적어 주세요. (실제 API 키는 제거해 주세요)
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 동작
+      description: 정상적으로 동작했을 때 기대되는 결과를 적어 주세요.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 실행 환경
+      placeholder: "예: Node.js 22.x, Docker, MCP Client 이름 등"
+    validations:
+      required: false

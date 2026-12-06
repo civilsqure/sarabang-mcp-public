@@ -1,0 +1,26 @@
+name: Feature Request
+description: 새로운 MCP 도구, 리소스, 개선 아이디어를 제안합니다.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 배경 및 해결하려는 문제
+      description: 어떤 사용 시나리오에서 이 기능이 필요한지 설명해 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 제안하는 해결 방법
+      description: 원하는 도구/리소스/동작 방식을 구체적으로 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 고려한 대안 (선택)
+      description: 다른 대안이나 참고 자료가 있다면 함께 적어 주세요.
+    validations:
+      required: false
