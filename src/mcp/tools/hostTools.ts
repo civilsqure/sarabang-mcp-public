@@ -263,4 +263,84 @@ export function registerHostTools(server: McpServer, ctx: AuthenticatedToolConte
       }
     },
   );
+
+  // 5. 호스트 전용 주변 적정 월세·보증금 가격 제안 (게스트 비노출, host:read)
+  server.registerTool(
+    'host_recommend_pricing',
+    {
+      title: '호스트 주변 적정 임대료 제안',
+      description:
+        '호스트 전용 도구입니다. 매물 주소·건물유형·전용면적·보증금·옵션을 바탕으로 국토부 전월세 실거래가와 사라방 유사 매물을 분석해 3구간(빠른 거래/적정 시세/프리미엄) 추천가를 만원 단위로 제안합니다. (필요 스코프: host:read)',
+      inputSchema: {
+        address: z.string().trim().min(2).describe('매물 주소 (예: "서울 강남구 테헤란로 152")'),
+        buildingType: z
+          .number()
+          .int()
+          .min(1)
+          .max(7)
+          .describe('건물 유형 코드 (1:오피스텔, 2:아파트, 3:빌라, 4:주택, 5:고시원, 6:상가/사무실, 7:쉐어하우스)'),
+        exclusiveArea: z.number().positive().describe('전용면적 (㎡)'),
+        deposit: z.number().min(0).optional().describe('기준 보증금 (만원 단위 정수, 미입력 시 표본 중앙값 사용)'),
+        contractTerms: z
+          .number()
+          .int()
+          .min(1)
+          .max(3)
+          .optional()
+          .describe('임대 유형 (1:전세, 2:월세, 3:단기임대, 기본 2)'),
+        parking: z.number().int().min(0).max(1).optional().describe('주차 가능 여부 (0:가능, 1:불가)'),
+        facilityOptions: z.array(z.number().int()).optional().describe('시설 옵션 코드 배열 (예: 3=엘리베이터)'),
+        isSemiBasement: z.boolean().optional().describe('반지하 여부'),
+        isRooftop: z.boolean().optional().describe('옥탑 여부'),
+        floor: z.number().int().optional().describe('해당 층수'),
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async (args) => {
+      const start = Date.now();
+      const gate = requireHostAuth(ctx, 'host:read');
+      if (!gate.ok) return gate.response;
+
+      try {
+        const payload = await ctx.apiClient.hostRecommendPricing(gate.bearer, {
+          address: args.address,
+          buildingType: args.buildingType,
+          exclusiveArea: args.exclusiveArea,
+          deposit: args.deposit,
+          contractTerms: args.contractTerms,
+          parking: args.parking,
+          facilityOptions: args.facilityOptions,
+          isSemiBasement: args.isSemiBasement,
+          isRooftop: args.isRooftop,
+          floor: args.floor,
+        });
+        logToolAudit({
+          toolName: 'host_recommend_pricing',
+          actorType: 'host',
+          userId: gate.auth.userId,
+          durationMs: Date.now() - start,
+          resultCount: 1,
+          isError: false,
+        });
+        return {
+          structuredContent: payload,
+          content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }],
+        };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '주변 적정가 제안 실패';
+        logToolAudit({
+          toolName: 'host_recommend_pricing',
+          durationMs: Date.now() - start,
+          isError: true,
+          errorMessage: message,
+        });
+        return { isError: true, content: [{ type: 'text', text: `주변 적정가 제안 실패: ${message}` }] };
+      }
+    },
+  );
 }

@@ -6,6 +6,7 @@ import { registerComparePropertiesTool } from './tools/compareProperties.js';
 import { registerGetHomeCurationsTool } from './tools/getHomeCurations.js';
 import { registerGetPopularKeywordsTool } from './tools/getPopularKeywords.js';
 import { registerGetPropertyDetailTool } from './tools/getPropertyDetail.js';
+import { registerGetRentTransactionsTool } from './tools/getRentTransactions.js';
 import { registerHostTools } from './tools/hostTools.js';
 import { registerSearchNearLocationTool } from './tools/searchNearLocation.js';
 import { registerSearchPropertiesTool } from './tools/searchProperties.js';
@@ -40,13 +41,14 @@ export function createSarabangMcpServer(
     },
   );
 
-  // 공개 읽기 전용 Tools (6종)
+  // 공개 읽기 전용 Tools (7종)
   registerSearchPropertiesTool(server, deps);
   registerGetPropertyDetailTool(server, deps);
   registerSearchNearLocationTool(server, deps);
   registerGetHomeCurationsTool(server, deps);
   registerGetPopularKeywordsTool(server, deps);
   registerComparePropertiesTool(server, deps);
+  registerGetRentTransactionsTool(server, deps);
 
   // API 키 인증 기반 게스트 Tools (6종)
   registerUserTools(server, {
@@ -54,7 +56,7 @@ export function createSarabangMcpServer(
     authContext,
   });
 
-  // API 키 인증 기반 호스트 전용 Tools (4종, isHost >= 1)
+  // API 키 인증 기반 호스트 전용 Tools (5종, isHost >= 1)
   registerHostTools(server, {
     ...deps,
     authContext,

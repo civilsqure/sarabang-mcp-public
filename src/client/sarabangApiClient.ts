@@ -401,4 +401,54 @@ export class SarabangApiClient {
       bearerToken,
     });
   }
+
+  async getMolitRentTransactions(params: {
+    address?: string;
+    sigunguCd?: string;
+    houseType?: 'APT' | 'OFFI' | 'RH' | 'SH';
+    months?: number;
+    dongName?: string;
+    minArea?: number;
+    maxArea?: number;
+    rentType?: 'ALL' | 'MONTHLY' | 'JEONSE';
+    limit?: number;
+  }): Promise<Record<string, unknown>> {
+    const query = new URLSearchParams();
+    if (params.address) query.set('address', params.address);
+    if (params.sigunguCd) query.set('sigunguCd', params.sigunguCd);
+    if (params.houseType) query.set('houseType', params.houseType);
+    if (params.months !== undefined) query.set('months', String(params.months));
+    if (params.dongName) query.set('dongName', params.dongName);
+    if (params.minArea !== undefined) query.set('minArea', String(params.minArea));
+    if (params.maxArea !== undefined) query.set('maxArea', String(params.maxArea));
+    if (params.rentType) query.set('rentType', params.rentType);
+    if (params.limit !== undefined) query.set('limit', String(params.limit));
+
+    return this.requestJson<Record<string, unknown>>('/common/molit/rent-transactions', {
+      method: 'GET',
+      query,
+    });
+  }
+
+  async hostRecommendPricing(
+    bearerToken: string,
+    body: {
+      address: string;
+      buildingType: number;
+      exclusiveArea: number;
+      deposit?: number;
+      contractTerms?: number;
+      parking?: number;
+      facilityOptions?: number[];
+      isSemiBasement?: boolean;
+      isRooftop?: boolean;
+      floor?: number;
+    },
+  ): Promise<Record<string, unknown>> {
+    return this.requestJson<Record<string, unknown>>('/host/v2/pricing/recommend', {
+      method: 'POST',
+      body,
+      bearerToken,
+    });
+  }
 }
